@@ -19,20 +19,11 @@ mod io;
 mod setup;
 mod fort_hunting;
 mod travel;
+mod events;
 mod rng;
 mod types;
-
+mod game;
 
 fn main() {
-    println!("--- TESTING PURCHASE_SUPPLIES ---");
-
-    let state = setup::purchase_supplies(3.0);
-
-    println!("\n--- PURCHASE RESULTS ---");
-    println!("Oxen spending: {}", state.oxen_spend);
-    println!("Food: {}", state.food);
-    println!("Bullets: {}", state.bullets);
-    println!("Clothing: {}", state.clothing);
-    println!("Misc supplies: {}", state.misc_supplies);
-    println!("Remaining cash: {}", state.cash);
+    game::run();
 }
