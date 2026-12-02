@@ -11,7 +11,19 @@ use crate::types::{GameOver, GameState};
 ///
 /// Skeleton returns 3.0 ("fair to middlin'").
 pub fn get_shooting_skill_level() -> f64 {
-    3.0
+    println!("HOW GOOD A SHOT ARE YOU WITH YOUR RIFLE?");
+    println!(" (1) ACE MARKSMAN, (2) GOOD SHOT, (3) FAIR TO MIDDLIN'");
+    println!(" (4) NEED MORE PRACTICE, (5) SHAKY KNEES");
+    println!("ENTER ONE OF THE ABOVE -- THE BETTER YOU CLAIM YOU ARE, THE");
+    println!("FASTER YOU'LL HAVE TO BE WITH YOUR GUN TO BE SUCCESSFUL.");
+
+    let mut skill_level = io::ask_number("ENTER YOUR CHOICE");
+
+    if skill_level > 5.0 {
+        skill_level = 0.0;
+    }
+
+    skill_level
 }
 
 /// Runs the whole initial-purchase sequence and returns the starting `GameState`.
