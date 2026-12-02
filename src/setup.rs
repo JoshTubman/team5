@@ -242,5 +242,22 @@ pub fn print_status_table(state: &mut GameState) {
 ///
 /// Skeleton does nothing and returns `Ok(())`.
 pub fn apply_doctor_bill(state: &mut GameState) -> Result<(), GameOver> {
+    // Check if the family has an illness or injury
+    if state.illness_pending || state.injury_pending {
+        // Charge the $20 doctor's bill
+        state.cash -= 20.0;
+
+        println!("DOCTOR'S BILL IS $20");
+
+        // Clear the illness and injury flags
+        state.illness_pending = false;
+        state.injury_pending = false;
+
+        // Check if the family can afford the doctor
+        if state.cash < 0.0 {
+            return Err(GameOver::CantAffordDoctor);
+        }
+    }
+
     Ok(())
 }
