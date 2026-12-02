@@ -187,7 +187,55 @@ pub fn advance_turn_date(state: &mut GameState) -> Result<(), GameOver> {
 /// values, record `turn_start_mileage`, print mileage and the resource table.
 ///
 /// Skeleton does nothing.
-pub fn print_status_table(state: &mut GameState) {}
+pub fn print_status_table(state: &mut GameState) {
+    // Set negative resources to zero
+    if state.food < 0.0 {
+        state.food = 0.0;
+    }
+
+    if state.bullets < 0.0 {
+        state.bullets = 0.0;
+    }
+
+    if state.clothing < 0.0 {
+        state.clothing = 0.0;
+    }
+
+    if state.misc_supplies < 0.0 {
+        state.misc_supplies = 0.0;
+    }
+
+    // Warn the player if food is running low
+    if state.food < 13.0 {
+        println!("YOU'D BETTER DO SOME HUNTING OR BUY FOOD SOON!!!!");
+    }
+
+    // Record mileage at the start of the turn
+    state.turn_start_mileage = state.mileage;
+
+    // Print total mileage
+    if state.force_display_950 {
+        println!("TOTAL MILEAGE IS 950");
+        state.force_display_950 = false;
+    } else {
+        println!(
+            "TOTAL MILEAGE IS {}",
+            io::fmt_num(state.mileage.floor())
+        );
+    }
+
+    // Print the resource table
+    println!("FOOD\tBULLETS\tCLOTHING\tMISC. SUPP.\tCASH");
+
+    println!(
+        "{}\t{}\t{}\t{}\t{}",
+        io::fmt_num(state.food.floor()),
+        io::fmt_num(state.bullets.floor()),
+        io::fmt_num(state.clothing.floor()),
+        io::fmt_num(state.misc_supplies.floor()),
+        io::fmt_num(state.cash.floor())
+    );
+}
 
 /// Charges the $20 doctor's bill when an illness or injury flag is set. Returns
 /// `Err(GameOver::CantAffordDoctor)` when cash cannot cover it.
