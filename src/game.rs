@@ -1,3 +1,4 @@
+use crate::types::{GameState, CauseOfDeath};
 //! Handles the game's turn loop.
 //!
 //! This module is the only place that knows the order that things will happen.
@@ -6,9 +7,9 @@
 
 /// One full turn. Any `Err` ends the game.
 fn play_turn(state: &mut GameState) -> Result<(), CauseOfDeath> {
-    /// Clean up the state (set everything to 0 if negative)
-    /// Apply doctors bill if needed
-    /// Print the current status
+    // Clean up the state (set everything to 0 if negative)
+    // Apply doctors bill if needed
+    // Print the current status
 
 
     /// Get the new turn choice, then run that choice
