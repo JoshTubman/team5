@@ -36,7 +36,8 @@ pub fn choose_eating_level(state: &mut GameState) -> Result<EatingLevel, GameOve
            continue;
        };
         if consume_food(state,level) .is_ok() {
-            return Ok(level);
+         state.last_eating_level = level;    
+          return Ok(level);
        }
           println!("YOU CAN'T EAT THAT WELL");
        }
@@ -72,7 +73,19 @@ pub fn calculate_daily_mileage(state: &mut GameState) {
 ///
 /// Skeleton returns `None` (never an encounter).
 pub fn rider_encounter_roll(mileage: f64) -> Option<Hostility> {
-    None
+	let x = (mileage/100.0 - 4.0) .powi(2);       
+        let  threshold = (x+72.0)/(x+12.0) - 1.0;
+        if crate::rng::rnd() *10.0 > threshold {
+           return None;
+}
+    print!("RIDERS AHEAD. THEY ");  
+if crate::rng::rnd () <0.8 {
+    println!("LOOK HOSTILE");
+       Some (Hostility::Hostile)
+}  else {
+    println!("DON'T LOOK HOSTILE");
+       Some(Hostility::Friendly)
+   }
 }
 
 /// Plays out the rider encounter: tactic menu, outcome, losses. Returns
@@ -80,7 +93,79 @@ pub fn rider_encounter_roll(mileage: f64) -> Option<Hostility> {
 ///
 /// Skeleton does nothing and returns `Ok(())`.
 pub fn resolve_rider_encounter(state: &mut GameState, looks: Hostility) -> Result<(), GameOver> {
-    Ok(())
+    let mut hostile= looks == Hostility::Hostile;
+      if crate::rng::rnd() < 0.2 {
+         hostile = !hostile;
+   }
+    let tactic = loop {
+        let n =  crate::io::ask_number("TACTICS \n(1) RUN (2) ATTACK (3) CONTINUE (4) CIRCLE WAGONS");
+       if n == 1.0 || n == 2.0 || n == 3.0 || n == 4.0 {
+         break n ;
+        }
+    };
+match (hostile, tactic as u32) {
+     (true, 1) => { 
+      state.mileage += 20.0;
+      state.misc_supplies -= 15.0;
+      state.bullets -= 150.0;
+      state.oxen_spend -= 40.0;
+     }
+     (true,2) => {
+      let score = crate::fort_hunting::shooting_challenge(state.skill_level);
+      state.bullets -= 80.0+40.0*score;
+       shooting_outcome(state,score);
+     }
+     (true,3) => {
+        if crate::rng::rnd() < 0.2 {
+        println!("THEY DID NOT ATTACK");
+            return Ok(());
+       } else {
+        state.bullets -= 150.0;
+       state. misc_supplies -=15.0;
+     }
+     }
+      (true,4) => {
+       let score = crate::fort_hunting::shooting_challenge(state.skill_level);
+       state.bullets -= 80.0 + 30.0 * score;
+      state.mileage -= 25.0;
+            shooting_outcome(state,score);
+     }
+      (false, 1) => { 
+       state.oxen_spend -= 10.0;
+        state.mileage += 15.0;
+     }
+      (false, 2) => { 
+      state.bullets -= 100.0;
+      state.mileage -= 5.0;
+     }
+      (false, 3) => {
+     }
+      (false,4) => {
+     state.mileage -= 20.0;
+     } 
+      _ => {}
+}    
+    if hostile {
+        println!("RIDERS WERE HOSTILE--CHECK FOR LOSSES");
+        if state.bullets < 0.0 {
+            println!("YOU RAN OUT OF BULLETS AND GOT MASSACRED BY THE RIDERS");
+            return Err(GameOver::RiderMassacre);
+        }
+    } else {
+        println!("RIDERS WERE FRIENDLY, BUT CHECK FOR POSSIBLE LOSSES");
+    }
+      Ok (())
+}
+fn shooting_outcome(state: &mut GameState, score: f64) {
+    if score <= 1.0 {
+        println!("NICE SHOOTING---YOU DROVE THEM OFF");
+   } else if score >4.0 {
+        println!("LOUSY SHOT---YOU GOT KNIFED");  
+    state.injury_pending =  true;
+        println!("YOU HAVE TO SEE OL' DOC BLANCHARD");
+   } else {
+        println!("KINDA SLOW WITH YOUR COLT .45");
+   }
 }
 #[cfg(test)]
 mod tests{
