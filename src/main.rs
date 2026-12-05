@@ -27,3 +27,11 @@ mod game;
 fn main() {
     game::run();
 }
+
+//part 1
+
+//part 2 
+ 
+//part3
+ 
+//part 4
