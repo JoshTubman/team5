@@ -1,7 +1,7 @@
 
 //! Part 3: Travel Decisions.
 //!
-//! Every function below is a skeleton: it compiles and returns a harmless default so the
+//! Each turn: the eating choice, the daily mileage, and the rider encounter.
 //! other parts can build against it. Replace the body with your own code. Keep the
 //! signature unless your team and instructor agree to change it.
 
@@ -17,8 +17,6 @@ pub enum Hostility {
 
 /// Asks how well to eat, re-asking until the choice is valid and affordable. Returns the
 /// level settled on. Returns `Err(GameOver::Starved)` when food is below 13.
-///
-/// Skeleton returns `Ok(EatingLevel::Moderate)` without prompting.
 pub fn choose_eating_level(state: &mut GameState) -> Result<EatingLevel, GameOver> {
   
 	if state.food < 13.0 {
@@ -44,8 +42,6 @@ pub fn choose_eating_level(state: &mut GameState) -> Result<EatingLevel, GameOve
 }
 /// Deducts the food cost of an eating level if it can be afforded. `Err(())` means it
 /// could not be afforded and nothing changed.
-///
-/// Skeleton returns `Ok(())` without changing anything.
 pub fn consume_food(state: &mut GameState, level: EatingLevel) -> Result<(), ()> {
 	let cost= match level{
     EatingLevel::Poor => 13.0,
@@ -60,18 +56,16 @@ pub fn consume_food(state: &mut GameState, level: EatingLevel) -> Result<(), ()>
 
 
 /// Adds this turn's travel distance to `mileage`.
-///
-/// Skeleton does nothing.
 pub fn calculate_daily_mileage(state: &mut GameState) {
        state.mileage += mileage_gain(state.oxen_spend, crate::rng::rnd())
 }
+/// Miles for one turn: 200 + (oxen_spend - 220) / 3 + 10 * roll.
     fn mileage_gain(oxen_spend: f64, roll: f64) ->f64 {
          200.0 + (oxen_spend-220.0)/3.0 +10.0 * roll
  }
 /// Rolls whether riders appear this turn. `None` means no encounter; otherwise returns
 /// how the riders look.
-///
-/// Skeleton returns `None` (never an encounter).
+/// Returns None when the roll fails (no riders this turn).
 pub fn rider_encounter_roll(mileage: f64) -> Option<Hostility> {
 	let x = (mileage/100.0 - 4.0) .powi(2);       
         let  threshold = (x+72.0)/(x+12.0) - 1.0;
@@ -90,8 +84,6 @@ if crate::rng::rnd () <0.8 {
 
 /// Plays out the rider encounter: tactic menu, outcome, losses. Returns
 /// `Err(GameOver::RiderMassacre)` if the bullets run out against hostile riders.
-///
-/// Skeleton does nothing and returns `Ok(())`.
 pub fn resolve_rider_encounter(state: &mut GameState, looks: Hostility) -> Result<(), GameOver> {
     let mut hostile= looks == Hostility::Hostile;
       if crate::rng::rnd() < 0.2 {
@@ -156,6 +148,7 @@ match (hostile, tactic as u32) {
     }
       Ok (())
 }
+/// Prints the result of a shot; a score over 4 also sets injury_pending.
 fn shooting_outcome(state: &mut GameState, score: f64) {
     if score <= 1.0 {
         println!("NICE SHOOTING---YOU DROVE THEM OFF");
