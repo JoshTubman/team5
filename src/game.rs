@@ -1,4 +1,5 @@
-use crate::types::{GameState, GameOver};
+use crate::setup;
+use crate::types::{GameOver, GameState};
 // Handles the game's turn loop.
 //
 // This module is the only place that knows the order that things will happen.
@@ -8,13 +9,13 @@ use crate::types::{GameState, GameOver};
 // One full turn. Any `Err` ends the game.
 fn play_turn(state: &mut GameState) -> Result<(), GameOver> {
     // Clean up the state (set everything to 0 if negative)
-    // Apply doctors bill if needed
-    // Print the current status
+     // Apply doctor's bill
+    setup::apply_doctor_bill(state)?;
 
+    // Print the current status
+    setup::print_status_table(state);
 
     // Get the new turn choice, then run that choice
-
-
     // Get the new eating level
 crate::travel::choose_eating_level(state) ?;
     // Calculate mileage for this turn
@@ -25,9 +26,7 @@ crate::travel::resolve_rider_encounter(state,looks)?;
 }   
     // Check for random event and apply event if needed
 
-
     // Cross the mountains
-
 
     Ok(())
 }
@@ -38,7 +37,11 @@ pub fn run() {
     // starting purchases, then the game loop, running each turn
 
     // It should run a new turn until either a game over is encountered, or mileage has reached 2040
+// Shooting skill
+let skill_level = setup::get_shooting_skill_level();
 
+// Purchase starting supplies
+let mut state = setup::purchase_supplies(skill_level);
 
     // LOOP
     //    IF Err(cause) <-- play_turn(REF MUT state) THEN
