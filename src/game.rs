@@ -44,6 +44,19 @@ let skill_level = setup::get_shooting_skill_level();
 let mut state = setup::purchase_supplies(skill_level);
 
     // LOOP
+loop { 
+    if let Err(cause) = play_turn(&mut state) {
+        crate::events::resolve_ending(&state, cause);
+        return;
+     }
+     if state.mileage >= 2040.0 {
+         crate::events::arrive_at_oregon_city(&mut state);
+     }
+     if let Err(cause) = setup::advance_turn_date(&mut state) {
+         crate::events::resolve_ending(&state, cause);
+         return;
+     }
+}
     //    IF Err(cause) <-- play_turn(REF MUT state) THEN
     //        resolve_ending(REF state, cause)
     //        RETURN
